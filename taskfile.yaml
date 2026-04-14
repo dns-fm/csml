@@ -1,0 +1,75 @@
+version: '3'
+
+vars:
+  DATASETS: 
+    - "scifact"
+    - "nfcorpus"
+    - "fiqa"
+    - "arguana"
+
+tasks:
+  bm25:
+    preconditions:
+     - mkdir -p metrics
+    cmds:
+      - for: 
+          var: DATASETS
+        cmd: ./scripts/bm25.py --dataset {{.ITEM}}
+
+  bi_encoder:
+    preconditions:
+     - mkdir -p metrics
+    cmds:
+      - for: 
+          var: DATASETS
+        cmd: ./scripts/bi_encoder.py --dataset {{.ITEM}}
+
+  bm25_stemming:
+    preconditions:
+     - mkdir -p metrics
+    cmds:
+      - for:
+          var: DATASETS
+        cmd: ./scripts/bm25.py --dataset {{.ITEM}} --stemming
+  
+  cross_ranker:
+    preconditions:
+     - mkdir -p metrics
+    cmds:
+      - for: 
+          var: DATASETS
+        cmd: ./scripts/cross_ranker.py --dataset {{.ITEM}}
+
+  hybrid-rrf:
+    preconditions:
+     - mkdir -p metrics
+    cmds:
+      - for: 
+          var: DATASETS
+        cmd: ./scripts/hybrid.py --dataset {{.ITEM}} --rrf
+  
+  hybrid-weighted:
+    preconditions:
+     - mkdir -p metrics
+    cmds:
+      - for: 
+          var: DATASETS
+        cmd: ./scripts/hybrid.py --dataset {{.ITEM}}
+
+  run-all:
+    cmds:
+      - task: bm25
+      - task: bm25_stemming
+      - task: bi_encoder
+      - task: cross_ranker
+      - task: hybrid-rrf
+      - task: hybrid-weighted
+
+  
+  execution_time:
+    cmds:
+      - ./scripts/metrics/execution_time.py --metrics-folder metrics --figures-folder figures
+
+  quality_metrics:
+    cmds:
+      - ./scripts/metrics/quality_metrics.py --metrics-folder metrics --figures-folder figures
