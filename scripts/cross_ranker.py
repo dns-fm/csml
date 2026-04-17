@@ -8,7 +8,7 @@ from csml.evaluate import generate_metrics, save_metrics
 from beir.reranking import Rerank
 from beir.reranking.models import CrossEncoder
 
-def retrieve(stemming: bool, dataset: str, cross_encoder_model: str):
+def retrieve(stemming: bool, dataset: str, cross_encoder_model: str, metrics_folder: str):
     corpus, queries, qrels = corpus_loader(dataset)
     # bm25 retrieval
     model = BM25Impl(apply_stemming=stemming)
@@ -22,7 +22,7 @@ def retrieve(stemming: bool, dataset: str, cross_encoder_model: str):
     elapsed = time.perf_counter() - start_time
     
     evaluation_metrics = generate_metrics(qrels, rerank_results)
-    save_metrics(evaluation_metrics, dataset, "cross-ranker", "metrics", cross_encoder_model, 
+    save_metrics(evaluation_metrics, dataset, "cross-ranker", metrics_folder, cross_encoder_model, 
                  total_queries=len(queries), elapsed_time=elapsed, stemming=stemming)
     return evaluation_metrics
 
@@ -34,5 +34,5 @@ if __name__ == "__main__":
     parser.add_argument("--metrics_folder", type=str, default="metrics", help="Folder to save evaluation metrics")
     args = parser.parse_args()
 
-    _ = retrieve(args.stemming, args.dataset, args.cross_encoder_model)
+    _ = retrieve(args.stemming, args.dataset, args.cross_encoder_model, args.metrics_folder)
     print("Cross-ranker retrieval and reranking completed.")

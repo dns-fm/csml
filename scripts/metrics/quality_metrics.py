@@ -21,7 +21,7 @@ def main(metrics_folder: str, figures_folder: str):
         df_metric = df_metric.melt(id_vars=["method_name"], var_name='Metric', value_name=metric_type)
         df_metric['position'] = df_metric['Metric'].apply(lambda x: values.index(int(x.split('@')[1])))
         
-        fig, ax = plt.subplots(figsize=(4.5, 3.8), sharey=True)
+        fig, ax = plt.subplots(figsize=(10, 6), sharey=True)
         sns.lineplot(
             data=df_metric,
             x="position",

@@ -7,6 +7,10 @@ vars:
     - "fiqa"
     - "arguana"
 
+  TRAIN_DATASETS: 
+    - "scifact"
+    - "fiqa"
+
 tasks:
   bm25:
     preconditions:
@@ -24,12 +28,20 @@ tasks:
           var: DATASETS
         cmd: ./scripts/bi_encoder.py --dataset {{.ITEM}}
 
+  bi_encoder-finetuned:
+    preconditions:
+     - mkdir -p metrics
+    cmds:
+      - for: 
+          - "scifact"
+        cmd: ./scripts/bi_encoder.py --dataset {{.ITEM}} --model_name models/dense-{{.ITEM}} --metrics_folder metrics-custom/
+
   bm25_stemming:
     preconditions:
      - mkdir -p metrics
     cmds:
       - for:
-          var: DATASETS
+          var: TRAIN_DATASETS
         cmd: ./scripts/bm25.py --dataset {{.ITEM}} --stemming
   
   cross_ranker:
@@ -39,6 +51,15 @@ tasks:
       - for: 
           var: DATASETS
         cmd: ./scripts/cross_ranker.py --dataset {{.ITEM}}
+
+  cross_ranker-finetuned:
+    preconditions:
+     - mkdir -p metrics
+    cmds:
+      - for: 
+          - "scifact"
+        cmd: ./scripts/cross_ranker.py --dataset {{.ITEM}} --cross_encoder_model models/cross-encoder-{{.ITEM}} --metrics_folder metrics-custom/
+
 
   hybrid-rrf:
     preconditions:
@@ -73,3 +94,26 @@ tasks:
   quality_metrics:
     cmds:
       - ./scripts/metrics/quality_metrics.py --metrics-folder metrics --figures-folder figures
+
+  quality_metrics_custom:
+    preconditions:
+     - mkdir -p figures-custom
+    cmds:
+      - ./scripts/metrics/quality_metrics.py --metrics-folder metrics-custom --figures-folder figures-custom
+
+  tradeoff:
+    cmds:
+      - ./scripts/metrics/tradeoff.py --metrics-folder metrics --figures-folder figures --cutoff 10
+
+  training-bi-encoder:
+    cmds:
+      - for: 
+          var: TRAIN_DATASETS
+        cmd: ./scripts/train_encoder.py --dataset {{.ITEM}}
+
+  training-cross-encoder:
+    cmds:
+      - for: 
+          var: TRAIN_DATASETS
+        cmd: ./scripts/train_cross_encoder.py --dataset {{.ITEM}}
+

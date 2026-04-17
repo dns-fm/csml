@@ -13,14 +13,15 @@ def download_to_local(dataset: str = "scifact") -> str:
     return data_path
 
 
-def corpus_loader(data_path: str, split: str = "test") -> tuple[dict, dict, dict]:
+def corpus_loader(dataset: str, split: str = "test") -> tuple[dict, dict, dict]:
     """
     Utility function to load the corpus from the data path. This can be used for retrieval and reranking.
     Split is used for fine tuning the reranker, and test split is used for retrieval evaluation.
     Args:
-        data_path (str): The path to the dataset.
+        dataset (str): The name of the dataset.
+
         split (str): The split to load (default: "test" [Evaluation split]).
     """
-    local_path = download_to_local(data_path)
+    local_path = download_to_local(dataset)
     corpus, queries, qrels = GenericDataLoader(local_path).load(split=split)
     return corpus, queries, qrels

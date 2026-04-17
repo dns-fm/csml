@@ -11,7 +11,7 @@ def main(metrics_folder: str, figures_folder: str):
     df = get_metrics_from_folder(metrics_folder)
     df = df.sort_values("execution_time", ascending=True)
 
-    fig, ax = plt.subplots(figsize=(4.5, 4), sharey=False)    
+    fig, ax = plt.subplots(figsize=(10, 6), sharey=False)    
     
     sns.set_theme()
     sns.barplot(
